@@ -69,18 +69,22 @@ The orchestrator inventories the folder, classifies the case, and shows you a on
 ```
 case-study-orchestrator/
 ├── .claude-plugin/marketplace.json
-├── README.md                              ← you are here
+├── README.md                                       ← you are here
 ├── plugins/
 │   └── case-study-orchestrator/
 │       ├── .claude-plugin/plugin.json
-│       ├── README.md                      ← architecture deep-dive
+│       ├── README.md                               ← architecture deep-dive
 │       ├── skills/
-│       │   └── solve-case-study/SKILL.md  ← orchestrator, /solve-case-study
-│       └── agents/
-│           ├── case-digester.md           ← read-only synthesizer
-│           ├── case-modeler.md            ← writes .xlsx (8 preloaded skills)
-│           └── case-deck-builder.md       ← writes .pptx (8 preloaded skills)
-└── tests/                                 ← regression harness (see tests/README.md)
+│       │   └── solve-case-study/SKILL.md           ← orchestrator, /solve-case-study
+│       ├── agents/
+│       │   ├── case-digester.md                    ← read-only synthesizer
+│       │   ├── case-modeler.md                     ← writes .xlsx (8 preloaded skills)
+│       │   └── case-deck-builder.md                ← writes .pptx (8 preloaded skills)
+│       └── scripts/                                ← bundled helpers (v0.2.0+)
+│           ├── audit_lbo_template.py
+│           ├── sensitivity_datatable.py
+│           └── preserve_protected_sheets.py
+└── tests/                                          ← regression harness (see tests/README.md)
 ```
 
 | Case shape | Workers dispatched |
@@ -105,6 +109,20 @@ python tests/run_tests.py
 ```
 
 Fixture materials are gitignored — the harness is structure-only until materials are added locally. See [`tests/README.md`](./tests/README.md) for the contract schema.
+
+## What's new in v0.2.0
+
+Lessons from a real-world Summit LBO case run (May 2026):
+
+- **Native Excel two-input data tables** for sensitivity grids — the modeler now writes `DataTableFormula` via the bundled `scripts/sensitivity_datatable.py`.
+- **`scripts/audit_lbo_template.py`** extends `financial-analysis:audit-xls` with LBO templating-convention checks (hold-flag gating, S=U numeric tie, terminal debt, sensitivity-table format, in-workbook assumption labels).
+- **`scripts/preserve_protected_sheets.py`** keeps reference sheets (Answer Key, Variance) byte-identical to the source.
+- **Label-vs-spec conflict surface** — modeler flags conflicts rather than picking silently.
+- **No autonomous v2 rewrites** — the modeler's first deliverable is canonical; revisions happen on explicit user direction.
+- **Versioning clarified** — subsequent revisions: `.FILLED.v2.xlsx` (dot-separated, not `_v2`).
+- **Working artifacts** (recompute scripts, audit transcripts) go to `<case-folder>/_output/_artifacts/`, not alongside the deliverable.
+
+See `plugins/case-study-orchestrator/README.md` for the architecture deep-dive and `plugins/case-study-orchestrator/scripts/README.md` for the helper APIs.
 
 ## What's deliberately not included
 
