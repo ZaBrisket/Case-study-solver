@@ -5,7 +5,7 @@
   "artifacts": [
     {
       "kind": "xlsx",
-      "path": "edgewater-lbo_model_v1.xlsx",
+      "path": "Edgewater Model Test_v2024 vBlank.FILLED.xlsx",
       "checks": {
         "no_error_cells": true,
         "required_sheets": ["Model", "Trial Balances"],

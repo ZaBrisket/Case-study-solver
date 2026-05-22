@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Regression test runner for case-study-solver.
+"""Regression test runner for case-study-orchestrator.
 
 Invokes the orchestrator against each fixture and validates the produced
-deliverables against tests/expected/<case>/expected.json. Exits non-zero on
-any failure. See tests/README.md for the full contract.
+deliverables against tests/expected/<case>/expected.json. The orchestrator
+writes outputs to <fixture>/_output/, which the harness reads from.
+
+Exits non-zero on any failure. See tests/README.md for the full contract.
 """
 
 from __future__ import annotations
@@ -83,9 +85,9 @@ def run_case(case: str, validate_only: bool) -> tuple[str, list[str]]:
         return "SKIP", [f"{case}: no fixture materials in {fdir}"]
     contract = load_expected(case)
     if validate_only:
-        deliverables_dir = fdir / "outputs"
+        deliverables_dir = fdir / "_output"
         if not deliverables_dir.exists():
-            return "FAIL", [f"{case}: --validate-only set but no outputs/ dir under fixture"]
+            return "FAIL", [f"{case}: --validate-only set but no _output/ dir under fixture"]
     else:
         deliverables_dir = invoke_orchestrator(case, fdir)
     failures = validate(case, deliverables_dir, contract)

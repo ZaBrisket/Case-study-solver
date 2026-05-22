@@ -5,28 +5,28 @@
   "artifacts": [
     {
       "kind": "xlsx",
-      "path": "vortex-doors-nashville_model_v1.xlsx",
+      "path": "Vortex_CorpDev Case Study Model.vSEND.FILLED.xlsx",
       "checks": {
         "no_error_cells": true,
-        "required_sheets": ["Model"],
-        "sources_equal_uses": { "sheet": "Model", "sources": "TBD", "uses": "TBD" },
+        "required_sheets": ["LBO Model"],
+        "sources_equal_uses": { "sheet": "LBO Model", "sources": "TBD", "uses": "TBD" },
         "bs_balance": [
-          { "sheet": "Model", "assets": "TBD", "liab_equity": "TBD" }
+          { "sheet": "LBO Model", "assets": "TBD", "liab_equity": "TBD" }
         ],
         "cells": [
-          { "sheet": "Model", "cell": "TBD_PURCHASE_PRICE", "value": 0, "tolerance": 1 },
-          { "sheet": "Model", "cell": "TBD_IRR", "value": 0.0, "tolerance": 0.001 },
-          { "sheet": "Model", "cell": "TBD_MOM", "value": 0.0, "tolerance": 0.05 }
+          { "sheet": "LBO Model", "cell": "TBD_PURCHASE_PRICE", "value": 0, "tolerance": 1 },
+          { "sheet": "LBO Model", "cell": "TBD_IRR", "value": 0.0, "tolerance": 0.001 },
+          { "sheet": "LBO Model", "cell": "TBD_MOM", "value": 0.0, "tolerance": 0.05 }
         ],
         "must_be_formula": [
-          { "sheet": "Model", "cell": "TBD_IRR" },
-          { "sheet": "Model", "cell": "TBD_MOM" }
+          { "sheet": "LBO Model", "cell": "TBD_IRR" },
+          { "sheet": "LBO Model", "cell": "TBD_MOM" }
         ]
       }
     },
     {
       "kind": "pptx",
-      "path": "vortex-doors-nashville_deck_v1.pptx",
+      "path": "vortex-doors-nashville.DECK.pptx",
       "checks": {
         "slide_count": 2,
         "slide_titles": ["TBD slide 1 title", "TBD slide 2 title"],

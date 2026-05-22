@@ -1,0 +1,19 @@
+{
+  "name": "case-study-orchestrator",
+  "displayName": "Case Study Orchestrator",
+  "version": "0.1.0",
+  "description": "Solves financial-services case studies end-to-end. Inventories provided materials, classifies the case (model-only, deck-only, or model+deck), and dispatches a thin set of workers preloaded with Anthropic's financial-analysis, investment-banking, and private-equity skills. Headless: produces .xlsx and .pptx file artifacts under <case-folder>/_output/.",
+  "author": {
+    "name": "Mac Zabriskie"
+  },
+  "homepage": "https://github.com/ZaBrisket/case-study-orchestrator",
+  "repository": "https://github.com/ZaBrisket/case-study-orchestrator",
+  "keywords": [
+    "case-study",
+    "lbo",
+    "valuation",
+    "pitch-deck",
+    "orchestrator",
+    "financial-services"
+  ]
+}

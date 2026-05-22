@@ -1,118 +1,117 @@
-# Case Study Solver — Marketplace
+# Case Study Orchestrator — Marketplace
 
-A Claude Code / Cowork plugin marketplace that distributes one plugin: **case-study-solver**.
+Single-plugin Claude Code / Cowork marketplace hosting **case-study-orchestrator**.
 
 ## What it is
 
-An **accuracy-first** orchestrator that solves corporate-development, investment-banking, private-equity, and equity-research case studies. The user uploads case-study materials (prompt PDF, source documents, model templates, raw data), invokes the orchestrator, and the plugin produces the requested deliverables — model, deck, memo, or some combination — by dispatching three scoped worker subagents that delegate to Anthropic's financial-services plugins.
+A thin orchestrator that solves financial-services case studies end to end by routing through Anthropic's published `financial-analysis`, `investment-banking`, and `private-equity` plugins. The user invokes `/solve-case-study` from a case folder; the plugin inventories the materials, classifies the case shape (model-only, deck-only, or model+deck), and dispatches the smallest set of three scoped worker subagents required.
 
-The defining design choice is **accuracy over feature breadth**. Every model gets a mandatory `financial-analysis:audit-xls` pass plus a manual tie-out checklist. Every deck gets `financial-analysis:ib-check-deck` plus a slide-by-slide consistency review. The orchestrator's quality gate verifies file integrity, cross-deliverable consistency, source grounding, format compliance, and scope compliance before delivery. A technically sound narrower deliverable beats a more ambitious deliverable with a formula error or a fabricated claim.
-
-The plugin also enforces strict bias-prevention rules: no industry-standard defaults, no editorial framing, no selective quoting, no inferred intent. Every figure and every claim traces to a citation in the brief or a source document. Gaps are flagged and surfaced to the user; they are never filled with values from training data.
+All methodology comes from skills preloaded into the workers via the `skills:` frontmatter field — full skill content is injected at subagent startup, not just the description. The plugin adds only what Anthropic's pre-built `model-builder` and `pitch-agent` subagents don't ship: **Bash access** (so the bundled python in `xlsx-author` / `pptx-author` can run) and **case-study-specific I/O** (reading prompts from PDFs or in-Excel instructions, handling yellow/blue template conventions, etc.). Anthropic's `*-agent` plugins are wired for live-Excel mode via `mcp__office__excel_*` and would not function in headless case-study runs.
 
 ## Prerequisites
 
-This plugin orchestrates skills from Anthropic-published plugins. Install these *before* installing case-study-solver:
+These plugins must be enabled for the worker preloads to resolve:
 
 ```bash
-claude plugin marketplace add anthropics/financial-services-plugins
-claude plugin marketplace add anthropics/skills
-
+claude plugin marketplace add anthropics/claude-for-financial-services
 claude plugin install financial-analysis@claude-for-financial-services
 claude plugin install investment-banking@claude-for-financial-services
 claude plugin install private-equity@claude-for-financial-services
-claude plugin install equity-research@claude-for-financial-services
-claude plugin install document-skills@anthropic-agent-skills
 ```
 
-The orchestrator runs a preflight check on every run and warns about anything missing. Full dependency table and Cowork install steps are in [`plugins/case-study-solver/README.md`](./plugins/case-study-solver/README.md).
+Required versions: `financial-analysis` v0.1.1+, `investment-banking` v0.2.1+, `private-equity` v0.1.2+. Missing skills are skipped silently at subagent startup (a warning is written to the debug log).
 
 ## Install
-
-### Cowork (Desktop)
-
-1. Push this repository to GitHub.
-2. In the Cowork desktop app, open the **Customize** menu in the left sidebar.
-3. **Browse plugins** → **Add marketplace from GitHub**.
-4. Enter your repository (`owner/repo`).
-5. Install the **case-study-solver** plugin from the marketplace.
 
 ### Claude Code (CLI)
 
 ```bash
-claude plugin marketplace add owner/case-study-solver-marketplace
-claude plugin install case-study-solver@case-study-solver-marketplace
+claude plugin marketplace add ZaBrisket/case-study-orchestrator
+claude plugin install case-study-orchestrator@case-study-marketplace
 ```
 
-Local development before publishing:
+### Cowork (Desktop)
+
+1. Push this repository to GitHub.
+2. In the Cowork desktop app, open the **Customize** menu and add this repo as a marketplace.
+3. Install **case-study-orchestrator** from the marketplace.
+
+### Local development
 
 ```bash
 claude plugin marketplace add /path/to/this/repo
-claude plugin install case-study-solver@case-study-solver-marketplace
+claude plugin install case-study-orchestrator@case-study-marketplace
 ```
 
 One-shot test without installing:
 
 ```bash
-claude --plugin-dir /path/to/this/repo/plugins/case-study-solver -p "Reply DONE."
+claude --plugin-dir ./plugins/case-study-orchestrator -p "Reply DONE."
 ```
 
 ## Usage
 
-Invoke the orchestrator after installation:
+```
+cd path/to/case-folder
+/solve-case-study
+```
+
+Or with an explicit folder argument:
 
 ```
-/case-study-solver:solve-case-study
+/solve-case-study /absolute/path/to/case-folder
 ```
 
-…or describe the work in natural language:
-
-> Solve this case study — the materials are in this folder.
-
-The orchestrator reads the materials, produces a structured brief, gates on the user only if the brief is ambiguous, dispatches the model-builder and/or deck-builder workers in parallel as needed, runs the mandatory accuracy gate, and presents the deliverables.
+The orchestrator inventories the folder, classifies the case, and shows you a one-line dispatch plan before any subagent fires. A review gate fires before the deck-builder only when the deck depends on prior worker output.
 
 ## Architecture
 
 ```
-case-study-solver-marketplace/
+case-study-orchestrator/
 ├── .claude-plugin/marketplace.json
-├── README.md
-└── plugins/
-    └── case-study-solver/
-        ├── .claude-plugin/plugin.json
-        ├── README.md
-        ├── skills/
-        │   ├── solve-case-study/         ← orchestrator (model-invocable)
-        │   ├── source-extraction-method/ ← knowledge body, user-invocable: false
-        │   ├── model-build-method/       ← knowledge body, user-invocable: false
-        │   └── deck-build-method/        ← knowledge body, user-invocable: false
-        └── agents/
-            ├── source-extractor.md   ← Wave 1, read-only
-            ├── model-builder.md      ← Wave 2, writer, mandatory audit-xls
-            └── deck-builder.md       ← Wave 2, writer, mandatory ib-check-deck
+├── README.md                              ← you are here
+├── plugins/
+│   └── case-study-orchestrator/
+│       ├── .claude-plugin/plugin.json
+│       ├── README.md                      ← architecture deep-dive
+│       ├── skills/
+│       │   └── solve-case-study/SKILL.md  ← orchestrator, /solve-case-study
+│       └── agents/
+│           ├── case-digester.md           ← read-only synthesizer
+│           ├── case-modeler.md            ← writes .xlsx (8 preloaded skills)
+│           └── case-deck-builder.md       ← writes .pptx (8 preloaded skills)
+└── tests/                                 ← regression harness (see tests/README.md)
 ```
 
-## Accuracy guarantees
+| Case shape | Workers dispatched |
+|---|---|
+| Model-only | `case-modeler` |
+| Deck-only with narrative sources | `case-digester` → `case-deck-builder` |
+| Model + deck (deck depends on model) | `case-modeler` → review gate → `case-deck-builder` |
+| Independent sub-exercises (e.g., Republic Services pack) | `case-digester` ∥ `case-modeler` → `case-deck-builder` |
 
-The plugin enforces these checks before any deliverable is presented to the user:
+Workers run in parallel when their inputs are independent. A single review gate fires before the deck-builder when the deck depends on prior worker output.
 
-1. **Programmatic audit**: `financial-analysis:audit-xls` on every xlsx; `financial-analysis:ib-check-deck` on every pptx. No deliverable returns until the audit reports no unresolved findings.
-2. **File integrity**: workbook balances every period (Assets = Liabilities + Equity); cash on BS ties to ending cash on CF; sources equal uses on LBOs; sensitivity-table corners compute correctly; no `#REF`, `#DIV/0`, `#NAME`, `#VALUE`, `#N/A` cells; calculation cells contain formulas, not hardcoded numbers. Deck slide count matches prompt exactly; no placeholder text remains.
-3. **Source grounding**: every figure traces to the brief's assumption set; every qualitative claim traces to a source document. Owner-provided values are labeled as unverified throughout.
-4. **Cross-deliverable consistency**: model and deck cite identical values for every shared figure (purchase price, returns, EBITDA, etc.).
-5. **Format compliance**: slide count, page count, section list, and template cell conventions match the prompt exactly.
-6. **Scope compliance**: no content drawn from `background`-classified files; no external research beyond the prompt's allowance.
-7. **Bias scan**: no industry-standard defaults; no editorial sentiment without source support; no selective quoting; no inferred intent; no assumed-but-not-cited values.
+## Output
+
+Deliverables write to `<case-folder>/_output/`. Original input files are never modified. Each run suffixes `.v2`, `.v3`, etc. rather than overwriting existing deliverables.
 
 ## Tests
 
-A regression harness lives in [`tests/`](./tests/). It runs the orchestrator against three known fixtures (Vortex / Republic Services / Edgewater) and validates the produced deliverables against frozen structural and numerical contracts (BS balance, sources-equal-uses tie, IRR/MoM within tolerance, slide count, slide titles, no error cells, etc.).
+A regression harness lives in [`tests/`](./tests/) — it runs the orchestrator against three known fixtures (Vortex / Republic Services / Edgewater) and validates the produced deliverables against frozen structural and numerical contracts (BS balance, sources-equal-uses tie, IRR/MoM within tolerance, slide count, slide titles, no error cells, etc.).
 
 ```bash
 python tests/run_tests.py
 ```
 
-Fixture materials are gitignored — the harness is structure-only until materials are added locally. See [`tests/README.md`](./tests/README.md) for the contract schema and how to add a new case.
+Fixture materials are gitignored — the harness is structure-only until materials are added locally. See [`tests/README.md`](./tests/README.md) for the contract schema.
+
+## What's deliberately not included
+
+- **No bundled MCP, no userConfig, no hooks.** Self-contained and headless.
+- **No external research in the default flow.** Case studies typically forbid it.
+- **No cross-case memory.** Each dispatch is a fresh classification.
+- **No dispatch to Anthropic's `model-builder` / `pitch-agent` subagents.** Verified to be wired for live-Excel mode with no Bash access; they cannot run the bundled python in headless case-study runs.
 
 ## License
 

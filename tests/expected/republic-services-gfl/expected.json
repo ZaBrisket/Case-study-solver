@@ -1,11 +1,11 @@
 {
   "case": "republic-services-gfl",
-  "description": "Republic Services / GFL / WCA Transaction. 2-slide transaction overview + separate Excel case study (5-year P&L with NPV/IRR).",
+  "description": "Republic Services / GFL / WCA Transaction pack. Two independent sub-exercises: a 2-slide narrative transaction overview, and a separate Excel case study (5-year P&L with optional NPV/IRR).",
   "_status": "PLACEHOLDER — values frozen on first known-good run.",
   "artifacts": [
     {
       "kind": "pptx",
-      "path": "republic-services-gfl_deck_v1.pptx",
+      "path": "republic-services-gfl.DECK.pptx",
       "checks": {
         "slide_count": 2,
         "slide_titles": ["TBD slide 1 title", "TBD slide 2 title"],
@@ -15,7 +15,7 @@
     },
     {
       "kind": "xlsx",
-      "path": "republic-services-gfl_model_v1.xlsx",
+      "path": "republic-services-gfl.MODEL.xlsx",
       "checks": {
         "no_error_cells": true,
         "required_sheets": ["P&L"],
