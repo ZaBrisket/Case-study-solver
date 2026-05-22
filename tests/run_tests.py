@@ -24,6 +24,7 @@ CASES = [
     "vortex-doors-nashville",
     "republic-services-gfl",
     "edgewater-lbo",
+    "summit-bus-services-lbo",
 ]
 
 

@@ -1,0 +1,37 @@
+{
+  "case": "summit-bus-services-lbo",
+  "description": "Summit — Modeling Exercise May 2026. Quarterly LBO from a protected template with embedded instructions, pre-wired acq/hold/exit flag rows, and two two-input sensitivity tables that must be native Excel DataTableFormula. Ground-truth pulled from Mac Zabriskie's delivered file on 2026-05-22.",
+  "_status": "FROZEN — values pulled from `(Mac.Zabriskie)_Summit - Modeling Exercise - May 2026 - Protected_vF.xlsx` on 2026-05-22. The orchestrator's output (named `Summit - Modeling Exercise - May 2026 - Protected_vF.FILLED.xlsx`) must match these structural and numerical contracts. Tolerances: IRR ±0.001 (±0.1pp), MoM ±0.05, dollar amounts ±$1.",
+  "artifacts": [
+    {
+      "kind": "xlsx",
+      "path": "Summit - Modeling Exercise - May 2026 - Protected_vF.FILLED.xlsx",
+      "checks": {
+        "no_error_cells": true,
+        "required_sheets": ["Instructions", "Model Test", "Answer Key", "Variance"],
+        "sources_equal_uses": { "sheet": "Model Test", "sources": "K54", "uses": "K50" },
+        "cells": [
+          { "sheet": "Model Test", "cell": "K50", "value": 3074822.22, "tolerance": 1 },
+          { "sheet": "Model Test", "cell": "K54", "value": 3074822.22, "tolerance": 1 },
+          { "sheet": "Model Test", "cell": "I73", "value": 0.1850, "tolerance": 0.001 },
+          { "sheet": "Model Test", "cell": "I74", "value": 2.21, "tolerance": 0.05 },
+          { "sheet": "Model Test", "cell": "I84", "value": 0.2541, "tolerance": 0.001 },
+          { "sheet": "Model Test", "cell": "I85", "value": 3.05, "tolerance": 0.05 },
+          { "sheet": "Model Test", "cell": "AE35", "value": 0, "tolerance": 1 }
+        ],
+        "must_be_formula": [
+          { "sheet": "Model Test", "cell": "I73" },
+          { "sheet": "Model Test", "cell": "I74" },
+          { "sheet": "Model Test", "cell": "I84" },
+          { "sheet": "Model Test", "cell": "I85" },
+          { "sheet": "Model Test", "cell": "K50" },
+          { "sheet": "Model Test", "cell": "K54" }
+        ],
+        "must_be_datatable": [
+          { "sheet": "Model Test", "range": "N93:T99" },
+          { "sheet": "Model Test", "range": "Y93:AE99" }
+        ]
+      }
+    }
+  ]
+}
