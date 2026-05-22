@@ -10,15 +10,17 @@ tests/
 ├── run_tests.py                           ← entry point (see below)
 ├── lib/
 │   ├── __init__.py
-│   └── assertions.py                      ← xlsx/pptx checks (BS balance, slide count, etc.)
+│   └── assertions.py                      ← xlsx/pptx checks (BS balance, slide count, DataTableFormula, etc.)
 ├── fixtures/
 │   ├── vortex-doors-nashville/            ← drop case-study materials here (gitignored)
 │   ├── republic-services-gfl/
-│   └── edgewater-lbo/
+│   ├── edgewater-lbo/
+│   └── summit-bus-services-lbo/
 └── expected/
     ├── vortex-doors-nashville/expected.json
     ├── republic-services-gfl/expected.json
-    └── edgewater-lbo/expected.json
+    ├── edgewater-lbo/expected.json
+    └── summit-bus-services-lbo/expected.json
 ```
 
 `fixtures/*` directories hold the actual case-study materials (PDFs, xlsx templates, etc.) and are **gitignored**. The materials are owned by their authors; do not commit them here without permission.
@@ -74,6 +76,18 @@ Scaffolding only. Fixture materials and the orchestrator-invocation glue (`invok
 - Sensitivity-table corners match.
 - Cash-basis disclosure note is absent (Edgewater is accrual-basis; flag belongs only on the Vortex case).
 - Model's `Sources = Uses` ties to the dollar.
+
+### summit-bus-services-lbo (quarterly LBO, May 2026)
+
+- **Model** (xlsx, `_output/Summit - Modeling Exercise - May 2026 - Protected_vF.FILLED.xlsx`):
+  - Required sheets present and untouched: `Instructions`, `Model Test`, `Answer Key`, `Variance`.
+  - Sources = Uses on `Model Test` (K54 = K50 = 3,074,822.22 ±$1).
+  - Terminal closing-debt AE35 = 0.
+  - Investor IRR (I84) = 25.41% (±0.1pp); Investor MOIC (I85) = 3.05x (±0.05x).
+  - Project IRR (I73) = 18.50%; Project MOIC (I74) = 2.21x.
+  - **Sensitivity tables N93:T99 and Y93:AE99 must be native Excel `DataTableFormula`, not hardcoded numerics.** This is the single material capability the v0.2.0 plugin upgrade adds.
+  - No `#REF!`/`#DIV/0!`/`#NAME?`/`#VALUE!`/`#N/A` cells.
+- Values pulled from `(Mac.Zabriskie)_Summit - Modeling Exercise - May 2026 - Protected_vF.xlsx` on 2026-05-22.
 
 ## How to add a new fixture
 

@@ -98,6 +98,31 @@ def check_xlsx(path: Path, checks: dict[str, Any]) -> list[str]:
         if not (isinstance(v, str) and v.startswith("=")):
             failures.append(f"{path.name}:{sheet}!{cell}: not a formula (got {v!r})")
 
+    # Sensitivity ranges must be native Excel data tables, not hardcoded numerics.
+    # Spec: {"sheet": "...", "range": "N93:T99"}.
+    for ref in checks.get("must_be_datatable", []):
+        sheet = ref["sheet"]
+        rng = ref["range"]
+        ws = wb_formulas[sheet]
+        found = False
+        try:
+            top_left, _ = rng.split(":")
+            for row in ws[rng]:
+                for c in row:
+                    if c.value is not None and type(c.value).__name__ == "DataTableFormula":
+                        found = True
+                        break
+                if found:
+                    break
+        except Exception as e:
+            failures.append(f"{path.name}:{sheet}!{rng}: could not inspect range ({e})")
+            continue
+        if not found:
+            failures.append(
+                f"{path.name}:{sheet}!{rng}: range is not a native Excel DataTableFormula "
+                f"(use plugins/case-study-orchestrator/scripts/sensitivity_datatable.py)"
+            )
+
     return failures
 
 

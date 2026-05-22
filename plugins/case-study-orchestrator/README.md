@@ -2,6 +2,18 @@
 
 A Claude Code plugin that solves financial-services case studies end-to-end. Hand it a folder of case materials (a prompt PDF, source documents, model templates), invoke `/solve-case-study`, and it produces the deliverables — typically a filled `.xlsx`, a `.pptx`, or both — to `<case-folder>/_output/`.
 
+## What's new in v0.2.0
+
+Based on a real-world Summit LBO case run (May 2026):
+
+- **Native Excel two-input data tables** for sensitivity grids. The modeler now writes `DataTableFormula` (via the bundled `scripts/sensitivity_datatable.py`) instead of hardcoded numeric IRR grids — closes the single material gap between the plugin's first deliverable and what shipped to the hiring manager.
+- **LBO templating-convention audit** (`scripts/audit_lbo_template.py`). Extends `financial-analysis:audit-xls` with checks the upstream skill does not perform: hold-flag gating per operating row, one-time S&U row spreading with acq/exit-flag gating, debt amort `MIN(amort, opening_balance)` cap, terminal closing-debt = 0, sensitivity-table format, in-workbook assumption labels.
+- **Protected-sheet preservation** (`scripts/preserve_protected_sheets.py`). Copies reference sheets (Answer Key, Variance) byte-for-byte instead of letting openpyxl re-encode and drift float precision.
+- **Label-vs-spec conflict surface.** When a row label conflicts with prompt text (e.g., label says "Quarterly Rate" but spec says "Annual"), the modeler surfaces the conflict to the orchestrator rather than picking silently.
+- **No autonomous v2 rewrites.** The modeler's first deliverable is the canonical answer; v2 happens only on explicit user direction. Working scripts go to `<case-folder>/_output/_artifacts/`, not alongside the deliverable.
+- **Tightened dispatch-prompt discipline.** The orchestrator hands workers paths + short skill hints, not 150-line formula prescriptions.
+- **Versioning convention clarified.** Subsequent revisions: `.FILLED.v2.xlsx` (dot-separated before `.xlsx`, not underscore-embedded).
+
 ## Architecture
 
 One orchestrator skill (`solve-case-study`) plus three worker subagents (`case-digester`, `case-modeler`, `case-deck-builder`). The orchestrator inventories the case folder, classifies it on three flags (`has_narrative_source_docs`, `has_model_template`, `requires_deck`), and dispatches the smallest set of workers required.
@@ -81,9 +93,13 @@ case-study-orchestrator/
 ├── README.md
 ├── skills/
 │   └── solve-case-study/
-│       └── SKILL.md          ← orchestrator (user-invocable, /solve-case-study)
-└── agents/
-    ├── case-digester.md      ← read-only worker
-    ├── case-modeler.md       ← writes .xlsx; preloads modeling skills
-    └── case-deck-builder.md  ← writes .pptx; preloads deck + screening skills
+│       └── SKILL.md                     ← orchestrator (user-invocable, /solve-case-study)
+├── agents/
+│   ├── case-digester.md                 ← read-only worker
+│   ├── case-modeler.md                  ← writes .xlsx; preloads modeling skills
+│   └── case-deck-builder.md             ← writes .pptx; preloads deck + screening skills
+└── scripts/                             ← bundled helpers (v0.2.0+)
+    ├── audit_lbo_template.py            ← LBO templating-convention audit
+    ├── sensitivity_datatable.py         ← native two-input data tables
+    └── preserve_protected_sheets.py     ← byte-for-byte sheet preservation
 ```
