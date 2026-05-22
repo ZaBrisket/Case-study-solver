@@ -1,11 +1,13 @@
 {
   "name": "case-study-solver",
   "displayName": "Case Study Solver",
-  "version": "0.2.0",
-  "description": "Accuracy-first orchestrator that solves corporate-development, investment-banking, private-equity, and equity-research case studies. Reads case study materials (prompt, source PDFs, model templates, raw data), triages requested deliverables, and dispatches three scoped worker subagents — source-extractor, model-builder, deck-builder — that delegate to Anthropic's financial-services plugins (financial-analysis, investment-banking, private-equity, equity-research, finance, data) plus the anthropic-skills primitives (pdf, xlsx, pptx, docx). Every deliverable passes through a mandatory programmatic audit (audit-xls for models, ib-check-deck for decks) plus a source-grounding tie-out before delivery. Strict no-bias / no-editorializing rules: every figure and claim traces to a citation in the brief or source documents; no industry-standard defaults; no fabricated assumptions. No bundled MCP server; works in both Claude Code and Cowork.",
+  "version": "0.3.0",
+  "description": "Accuracy-first orchestrator that solves corp-dev, IB, PE, and equity-research case studies by dispatching three scoped worker subagents that delegate to Anthropic's financial-services and document-skills plugins. Every deliverable passes a mandatory programmatic audit before delivery.",
   "author": {
     "name": "Mac Zabriskie"
   },
+  "homepage": "https://github.com/ZaBrisket/Case-study-solver",
+  "repository": "https://github.com/ZaBrisket/Case-study-solver",
   "license": "MIT",
   "keywords": [
     "case-study",

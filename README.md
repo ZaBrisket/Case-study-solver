@@ -10,6 +10,23 @@ The defining design choice is **accuracy over feature breadth**. Every model get
 
 The plugin also enforces strict bias-prevention rules: no industry-standard defaults, no editorial framing, no selective quoting, no inferred intent. Every figure and every claim traces to a citation in the brief or a source document. Gaps are flagged and surfaced to the user; they are never filled with values from training data.
 
+## Prerequisites
+
+This plugin orchestrates skills from Anthropic-published plugins. Install these *before* installing case-study-solver:
+
+```bash
+claude plugin marketplace add anthropics/financial-services-plugins
+claude plugin marketplace add anthropics/skills
+
+claude plugin install financial-analysis@claude-for-financial-services
+claude plugin install investment-banking@claude-for-financial-services
+claude plugin install private-equity@claude-for-financial-services
+claude plugin install equity-research@claude-for-financial-services
+claude plugin install document-skills@anthropic-agent-skills
+```
+
+The orchestrator runs a preflight check on every run and warns about anything missing. Full dependency table and Cowork install steps are in [`plugins/case-study-solver/README.md`](./plugins/case-study-solver/README.md).
+
 ## Install
 
 ### Cowork (Desktop)
@@ -79,13 +96,23 @@ case-study-solver-marketplace/
 
 The plugin enforces these checks before any deliverable is presented to the user:
 
-1. **Programmatic audit**: `financial-analysis:audit-xls` on every xlsx; `financial-analysis:ib-check-deck` (or `check-deck`) on every pptx. No deliverable returns until the audit reports no unresolved findings.
+1. **Programmatic audit**: `financial-analysis:audit-xls` on every xlsx; `financial-analysis:ib-check-deck` on every pptx. No deliverable returns until the audit reports no unresolved findings.
 2. **File integrity**: workbook balances every period (Assets = Liabilities + Equity); cash on BS ties to ending cash on CF; sources equal uses on LBOs; sensitivity-table corners compute correctly; no `#REF`, `#DIV/0`, `#NAME`, `#VALUE`, `#N/A` cells; calculation cells contain formulas, not hardcoded numbers. Deck slide count matches prompt exactly; no placeholder text remains.
 3. **Source grounding**: every figure traces to the brief's assumption set; every qualitative claim traces to a source document. Owner-provided values are labeled as unverified throughout.
 4. **Cross-deliverable consistency**: model and deck cite identical values for every shared figure (purchase price, returns, EBITDA, etc.).
 5. **Format compliance**: slide count, page count, section list, and template cell conventions match the prompt exactly.
 6. **Scope compliance**: no content drawn from `background`-classified files; no external research beyond the prompt's allowance.
 7. **Bias scan**: no industry-standard defaults; no editorial sentiment without source support; no selective quoting; no inferred intent; no assumed-but-not-cited values.
+
+## Tests
+
+A regression harness lives in [`tests/`](./tests/). It runs the orchestrator against three known fixtures (Vortex / Republic Services / Edgewater) and validates the produced deliverables against frozen structural and numerical contracts (BS balance, sources-equal-uses tie, IRR/MoM within tolerance, slide count, slide titles, no error cells, etc.).
+
+```bash
+python tests/run_tests.py
+```
+
+Fixture materials are gitignored — the harness is structure-only until materials are added locally. See [`tests/README.md`](./tests/README.md) for the contract schema and how to add a new case.
 
 ## License
 

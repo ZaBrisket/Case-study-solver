@@ -17,8 +17,8 @@ Three workers, one orchestrator skill, one conditional review gate, one mandator
 
 1. **`solve-case-study`** (orchestrator skill, model-invocable). Reads the materials, dispatches Wave 1, evaluates the brief, optionally gates on the user, dispatches Wave 2 in parallel, runs the accuracy gate, verifies outputs, presents deliverables.
 2. **`source-extractor`** (Wave 1 subagent, read-only). Classifies files, extracts the deliverable spec, inventories sources with citations, captures assumptions with citations and gaps, surfaces ambiguities. Returns a structured brief.
-3. **`model-builder`** (Wave 2 subagent, writer). Builds xlsx deliverables. Delegates to `financial-analysis:lbo-model`, `financial-analysis:3-statement-model`, `financial-analysis:dcf-model`, `financial-analysis:comps-analysis`, `financial-analysis:clean-data-xls`, `investment-banking:merger-model`, `investment-banking:datapack-builder`, or `anthropic-skills:xlsx`. Mandatory `financial-analysis:audit-xls` plus manual tie-out checklist before return.
-4. **`deck-builder`** (Wave 2 subagent, writer, parallel with model-builder). Builds pptx / docx deliverables. Delegates to `investment-banking:strip-profile`, `investment-banking:pitch-deck`, `investment-banking:one-pager`, `private-equity:ic-memo`, `equity-research:earnings-analysis`, `equity-research:initiating-coverage`, `financial-analysis:competitive-analysis`, or `anthropic-skills:pptx`. Mandatory `financial-analysis:ib-check-deck` (or `check-deck`) plus manual slide-by-slide QC before return.
+3. **`model-builder`** (Wave 2 subagent, writer). Builds xlsx deliverables. Delegates to `financial-analysis:lbo-model`, `financial-analysis:3-statement-model`, `financial-analysis:dcf-model`, `financial-analysis:comps-analysis`, `financial-analysis:clean-data-xls`, `investment-banking:merger-model`, `investment-banking:datapack-builder`, or `document-skills:xlsx`. Mandatory `financial-analysis:audit-xls` plus manual tie-out checklist before return.
+4. **`deck-builder`** (Wave 2 subagent, writer, parallel with model-builder). Builds pptx / docx deliverables. Delegates to `investment-banking:strip-profile`, `investment-banking:pitch-deck`, `investment-banking:cim-builder`, `private-equity:ic-memo`, `equity-research:earnings-analysis`, `equity-research:initiating-coverage`, `financial-analysis:competitive-analysis`, or `document-skills:pptx`. Mandatory `financial-analysis:ib-check-deck` plus manual slide-by-slide QC before return.
 
 Each worker has a paired `*-method` knowledge skill preloaded via the `skills:` frontmatter field.
 
@@ -63,20 +63,49 @@ Unseen case study patterns the orchestrator should handle without modification:
 - Sector overview / market map.
 - CIM, teaser, IC memo.
 
-## Anthropic plugins this orchestrator relies on at runtime
+## Prerequisites — upstream plugins this orchestrator depends on
 
-Workers invoke skills from these plugins via the Skill tool:
+The orchestrator does not bundle these; it dispatches to them at runtime via the Skill tool. **Install them before invoking `solve-case-study`** — the orchestrator runs a preflight check on first run and will warn about anything missing. Without them, the workers silently fall back to lower-fidelity primitives and the accuracy guarantees collapse.
 
-- `financial-analysis` (modeling, audit, deck QC)
-- `investment-banking` (decks, deal materials)
-- `private-equity` (IC memos, value-creation, diligence)
-- `equity-research` (initiating coverage, earnings, sector overviews)
-- `finance` (rare in case studies)
-- `data` (raw-data exploration)
-- `design` (microcopy / critique passes, optional)
-- `anthropic-skills:pdf`, `anthropic-skills:xlsx`, `anthropic-skills:pptx`, `anthropic-skills:docx`
+| Plugin | Marketplace | What it provides | Required? |
+| :-- | :-- | :-- | :-- |
+| `financial-analysis` | `anthropics/financial-services-plugins` | LBO/DCF/3-statement/comps modeling, `audit-xls`, `ib-check-deck` | **Required** |
+| `investment-banking` | `anthropics/financial-services-plugins` | `strip-profile`, `pitch-deck`, `cim-builder`, `teaser`, `merger-model`, `datapack-builder`, `buyer-list`, `process-letter` | **Required** for most deck builds |
+| `private-equity` | `anthropics/financial-services-plugins` | `ic-memo`, `value-creation-plan`, `dd-checklist`, `returns-analysis`, `unit-economics`, `deal-screening` | Required for IC/PE deliverables |
+| `equity-research` | `anthropics/financial-services-plugins` | `initiating-coverage`, `earnings-analysis`, `earnings-preview`, `morning-note`, `sector-overview`, `thesis-tracker` | Required for ER deliverables |
+| `document-skills` | `anthropics/skills` | `pptx`, `docx`, `xlsx`, `pdf` primitives | **Required** as final fallback |
 
-The fallback for any modeling task is `anthropic-skills:xlsx`; for any deck task, `anthropic-skills:pptx`. Both are always available.
+**Install commands** (Claude Code CLI):
+
+```bash
+claude plugin marketplace add anthropics/financial-services-plugins
+claude plugin marketplace add anthropics/skills
+
+claude plugin install financial-analysis@claude-for-financial-services
+claude plugin install investment-banking@claude-for-financial-services
+claude plugin install private-equity@claude-for-financial-services
+claude plugin install equity-research@claude-for-financial-services
+claude plugin install document-skills@anthropic-agent-skills
+```
+
+In Cowork (Desktop), add the same two marketplaces via **Customize → Browse plugins → Add marketplace from GitHub** and install each plugin from the marketplace UI.
+
+> Why we don't declare these as `dependencies` in `plugin.json`: Claude Code blocks auto-installing dependencies from a different marketplace than the one hosting this plugin unless the **upstream** marketplace lists ours in `allowCrossMarketplaceDependenciesOn`. Since this is a third-party marketplace and the upstream ones are Anthropic's, that allowlist is not under our control. Documented prerequisites + an orchestrator preflight check are the workable substitute.
+
+### Fallback chain (if a specialized skill is unavailable)
+
+- Modeling: `financial-analysis:<specialized>` → `document-skills:xlsx` → `financial-analysis:xlsx-author`
+- Decks: `investment-banking:<specialized>` / `private-equity:<specialized>` / `equity-research:<specialized>` → `document-skills:pptx` → `financial-analysis:pptx-author`
+
+The two `*-author` fallbacks ship inside `financial-analysis` itself, so installing `financial-analysis` alone guarantees a working (lower-fidelity) build path.
+
+### Validating the plugin
+
+To lint this plugin's manifests locally:
+
+```bash
+claude plugin validate ./plugins/case-study-solver
+```
 
 ## License
 

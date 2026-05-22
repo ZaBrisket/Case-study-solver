@@ -1,0 +1,29 @@
+{
+  "case": "edgewater-lbo",
+  "description": "Edgewater 120-minute LBO from a trial-balance dump. Yellow-cell candidate-fill template with required sensitivity tables.",
+  "_status": "PLACEHOLDER — values frozen on first known-good run.",
+  "artifacts": [
+    {
+      "kind": "xlsx",
+      "path": "edgewater-lbo_model_v1.xlsx",
+      "checks": {
+        "no_error_cells": true,
+        "required_sheets": ["Model", "Trial Balances"],
+        "sources_equal_uses": { "sheet": "Model", "sources": "TBD", "uses": "TBD" },
+        "bs_balance": [
+          { "sheet": "Model", "assets": "TBD", "liab_equity": "TBD" }
+        ],
+        "cells": [
+          { "sheet": "Model", "cell": "TBD_PURCHASE_PRICE", "value": 0, "tolerance": 1 },
+          { "sheet": "Model", "cell": "TBD_IRR", "value": 0.0, "tolerance": 0.001 },
+          { "sheet": "Model", "cell": "TBD_MOM", "value": 0.0, "tolerance": 0.05 }
+        ],
+        "must_be_formula": [
+          { "sheet": "Model", "cell": "TBD_IRR" },
+          { "sheet": "Model", "cell": "TBD_MOM" },
+          { "sheet": "Model", "cell": "TBD_SENSITIVITY_CORNER" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "case": "republic-services-gfl",
+  "description": "Republic Services / GFL / WCA Transaction. 2-slide transaction overview + separate Excel case study (5-year P&L with NPV/IRR).",
+  "_status": "PLACEHOLDER — values frozen on first known-good run.",
+  "artifacts": [
+    {
+      "kind": "pptx",
+      "path": "republic-services-gfl_deck_v1.pptx",
+      "checks": {
+        "slide_count": 2,
+        "slide_titles": ["TBD slide 1 title", "TBD slide 2 title"],
+        "no_placeholder_text": true,
+        "required_text": []
+      }
+    },
+    {
+      "kind": "xlsx",
+      "path": "republic-services-gfl_model_v1.xlsx",
+      "checks": {
+        "no_error_cells": true,
+        "required_sheets": ["P&L"],
+        "cells": [
+          { "sheet": "P&L", "cell": "TBD_NPV", "value": 0, "tolerance": 1 },
+          { "sheet": "P&L", "cell": "TBD_IRR", "value": 0.0, "tolerance": 0.001 }
+        ],
+        "must_be_formula": [
+          { "sheet": "P&L", "cell": "TBD_NPV" },
+          { "sheet": "P&L", "cell": "TBD_IRR" }
+        ]
+      }
+    }
+  ]
+}

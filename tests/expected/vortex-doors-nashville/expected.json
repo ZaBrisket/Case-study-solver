@@ -1,0 +1,38 @@
+{
+  "case": "vortex-doors-nashville",
+  "description": "Vortex Doors — Nashville Entry Door tuck-in. LBO model with sensitivities + 2-page opportunity overview PPT.",
+  "_status": "PLACEHOLDER — values frozen on first known-good run. Update after the first orchestrator pass produces a manually-validated deliverable.",
+  "artifacts": [
+    {
+      "kind": "xlsx",
+      "path": "vortex-doors-nashville_model_v1.xlsx",
+      "checks": {
+        "no_error_cells": true,
+        "required_sheets": ["Model"],
+        "sources_equal_uses": { "sheet": "Model", "sources": "TBD", "uses": "TBD" },
+        "bs_balance": [
+          { "sheet": "Model", "assets": "TBD", "liab_equity": "TBD" }
+        ],
+        "cells": [
+          { "sheet": "Model", "cell": "TBD_PURCHASE_PRICE", "value": 0, "tolerance": 1 },
+          { "sheet": "Model", "cell": "TBD_IRR", "value": 0.0, "tolerance": 0.001 },
+          { "sheet": "Model", "cell": "TBD_MOM", "value": 0.0, "tolerance": 0.05 }
+        ],
+        "must_be_formula": [
+          { "sheet": "Model", "cell": "TBD_IRR" },
+          { "sheet": "Model", "cell": "TBD_MOM" }
+        ]
+      }
+    },
+    {
+      "kind": "pptx",
+      "path": "vortex-doors-nashville_deck_v1.pptx",
+      "checks": {
+        "slide_count": 2,
+        "slide_titles": ["TBD slide 1 title", "TBD slide 2 title"],
+        "no_placeholder_text": true,
+        "required_text": []
+      }
+    }
+  ]
+}

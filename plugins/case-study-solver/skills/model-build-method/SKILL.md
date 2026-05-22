@@ -34,13 +34,13 @@ Preloaded into the `model-builder` subagent. The audit checklist below is the sp
    YES → investment-banking:merger-model
 
 6. Is this a simple P&L from explicit assumptions (≤30 rows, IS-only)?
-   YES → anthropic-skills:xlsx directly
+   YES → document-skills:xlsx directly
 
 7. Is this a normalized datapack from heterogeneous sources?
    YES → investment-banking:datapack-builder
 
 8. Atypical / no fit
-   → anthropic-skills:xlsx, build structure from the brief
+   → document-skills:xlsx, build structure from the brief
 ```
 
 **Always end with**: `financial-analysis:audit-xls`.
@@ -55,14 +55,13 @@ The decision tree above covers the common case. The full set you can reach for:
 - `financial-analysis:comps-analysis` — trading comps with statistical benchmarking.
 - `financial-analysis:clean-data-xls` — first pass on raw-data inputs (trial balances, dumps).
 - `financial-analysis:audit-xls` — mandatory final QC.
-- `financial-analysis:debug-model` — diagnose balance breaks or formula chain issues.
 - `investment-banking:merger-model` — accretion/dilution.
 - `investment-banking:datapack-builder` — normalize heterogeneous financial sources.
-- `private-equity:returns-analysis` / `private-equity:returns` — standalone sensitivity exercises (rare; LBO model bundles them inline).
+- `private-equity:returns-analysis` — standalone sensitivity exercises (rare; LBO model bundles them inline).
 - `private-equity:unit-economics` — SaaS / subscription targets, cohort modeling.
-- `anthropic-skills:xlsx` — fallback for simple or atypical models.
-- `data:explore-data` — diagnostic profile of a raw-data input.
-- `anthropic-skills:pdf` — extract financial line items from PDFs.
+- `document-skills:xlsx` — fallback for simple or atypical models.
+- `financial-analysis:xlsx-author` — secondary fallback if document-skills not installed.
+- `document-skills:pdf` — extract financial line items from PDFs.
 
 ## Template-fill conventions
 
@@ -78,7 +77,7 @@ When the convention is unstated in the prompt but inferable from the template fo
 
 Canonical case: Edgewater's Trial Balances tab — ~75 rows of `Account | Year | Balance` in random order, mixed sign convention, floating-point artifacts.
 
-1. **Diagnose** with `data:explore-data` (or an openpyxl read pass): column types, unique values, row count, missing-value count.
+1. **Diagnose** with an openpyxl read pass: column types, unique values, row count, missing-value count.
 2. **Define the pivot**: which accounts roll up to which IS or BS lines. Standard mapping:
    - IS: Revenue → revenue; Material Costs and direct salaries → COGS; admin salaries, marketing, rent, utilities, office supplies, travel, IT, insurance → SG&A; depreciation and amortization → D&A; interest → interest; taxes → taxes.
    - BS Current Assets: Cash, AR, Inventory, Other Current Assets.

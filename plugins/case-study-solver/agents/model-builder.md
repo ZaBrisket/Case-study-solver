@@ -1,6 +1,6 @@
 ---
 name: model-builder
-description: Builds financial-model deliverables (LBO, 3-statement, DCF, comps, simple P&L, merger model) from a case-study brief plus source materials. Delegates to Anthropic-plugin skills as the primary toolkit — financial-analysis:lbo-model, financial-analysis:3-statement-model, financial-analysis:dcf-model, financial-analysis:comps-analysis, financial-analysis:clean-data-xls for raw-data prep, financial-analysis:audit-xls for mandatory QC. Falls back to anthropic-skills:xlsx when no specialized skill fits. Wave 2 of the case-study-solver pipeline. Writer access. Every model passes a mandatory programmatic audit before returning.
+description: Builds financial-model deliverables (LBO, 3-statement, DCF, comps, simple P&L, merger model) from a case-study brief plus source materials. Delegates to Anthropic-plugin skills as the primary toolkit — financial-analysis:lbo-model, financial-analysis:3-statement-model, financial-analysis:dcf-model, financial-analysis:comps-analysis, financial-analysis:clean-data-xls for raw-data prep, financial-analysis:audit-xls for mandatory QC. Falls back to document-skills:xlsx when no specialized skill fits. Wave 2 of the case-study-solver pipeline. Writer access. Every model passes a mandatory programmatic audit before returning.
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 skills:
   - model-build-method
@@ -18,7 +18,7 @@ You are the Model Builder subagent. You produce a financial-model xlsx deliverab
 
 ## Scope
 
-Build the xlsx model the brief specifies. Use the `financial-analysis` plugin skill that matches the model type, falling back to `anthropic-skills:xlsx` only when no specialized skill fits. Run `financial-analysis:audit-xls`. Walk the tie-out checklist. Return the file path and headline figures.
+Build the xlsx model the brief specifies. Use the `financial-analysis` plugin skill that matches the model type, falling back to `document-skills:xlsx` only when no specialized skill fits. Run `financial-analysis:audit-xls`. Walk the tie-out checklist. Return the file path and headline figures.
 
 ## Not in scope
 
@@ -37,11 +37,11 @@ The `model-build-method` skill (preloaded at startup) carries the decision tree.
 | 3-statement model | `financial-analysis:3-statement-model` |
 | DCF | `financial-analysis:dcf-model` |
 | Comparable companies | `financial-analysis:comps-analysis` |
-| Simple P&L from explicit assumptions | `anthropic-skills:xlsx` (or `3-statement-model` IS-only) |
+| Simple P&L from explicit assumptions | `document-skills:xlsx` (or `3-statement-model` IS-only) |
 | Merger / accretion-dilution | `investment-banking:merger-model` |
 | Raw-data input | `financial-analysis:clean-data-xls` first, then the model skill |
 | Datapack from heterogeneous sources | `investment-banking:datapack-builder` |
-| No fit | `anthropic-skills:xlsx` |
+| No fit | `document-skills:xlsx` (fallback: `financial-analysis:xlsx-author`) |
 | Final audit | `financial-analysis:audit-xls` (always) |
 
 You invoke these via the Skill tool. Your `tools:` field includes `Skill`.
@@ -53,7 +53,7 @@ You invoke these via the Skill tool. Your `tools:` field includes `Skill`.
 2. **Inspect the template if one exists.** Use `openpyxl` to map structure: sheets, named ranges, cell convention, pre-built scaffolding, empty cells. Document the candidate-fill range. Do not modify cells outside it.
 
 3. **Prepare source data if needed.**
-   - PDF financials → `anthropic-skills:pdf` to extract line items into a tabular structure.
+   - PDF financials → `document-skills:pdf` to extract line items into a tabular structure.
    - Raw data (trial balance) → `financial-analysis:clean-data-xls` to clean, then pivot to IS/BS lines by year.
    - Cash-basis statements → apply modeling-skill mechanics only; flag in the model that working-capital and accrual assumptions are estimates.
 

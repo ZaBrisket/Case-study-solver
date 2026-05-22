@@ -1,7 +1,7 @@
 ---
 name: source-extractor
 description: Reads every file in a case study folder (prompt PDFs, source documents, model templates, raw data dumps) and returns a structured case-study brief — deliverables list, source inventory, assumption set with citations, constraints. Wave 1 of the case-study-solver pipeline. Read-only; the brief that source-extractor produces is the single source of truth that the model-builder and deck-builder workers consume. Every figure and claim in the brief must trace to a citation; no inferred or fabricated values.
-disallowedTools: Write, Edit, NotebookEdit
+tools: Read, Bash, Grep, Glob, Skill
 skills:
   - source-extraction-method
 ---

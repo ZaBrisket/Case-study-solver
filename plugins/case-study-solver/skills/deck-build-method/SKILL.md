@@ -12,7 +12,7 @@ Preloaded into the `deck-builder` subagent. The QC checklist below is the spine 
 
 1. **Brief is the only source of values and claims.** Numbers come from the brief's assumption set. Qualitative claims restate source-doc language. No editorial framing, no inferred narrative.
 2. **Slide count compliance is non-negotiable.** The prompt's slide count is the slide count. Period.
-3. **Ib-check-deck (or check-deck) plus manual QC are both mandatory.** Programmatic check catches mechanical inconsistencies; manual QC catches editorial drift.
+3. **Ib-check-deck plus manual QC are both mandatory.** Programmatic check catches mechanical inconsistencies; manual QC catches editorial drift.
 
 ## Skill-selection decision tree
 
@@ -24,16 +24,16 @@ Preloaded into the `deck-builder` subagent. The QC checklist below is the spine 
    YES → investment-banking:pitch-deck
 
 3. Is this a single-page company profile?
-   YES → investment-banking:one-pager
+   YES → investment-banking:strip-profile (with slide_count=1)
 
 4. Is this a two-slide transaction overview from source docs?
-   YES → investment-banking:strip-profile (slide 1) + anthropic-skills:pptx (slide 2)
+   YES → investment-banking:strip-profile (slide 1) + document-skills:pptx (slide 2)
 
 5. Is this an IC memo (text-heavy, multi-page)?
    YES → private-equity:ic-memo
 
 6. Is this a CIM?
-   YES → investment-banking:cim
+   YES → investment-banking:cim-builder
 
 7. Is this a teaser?
    YES → investment-banking:teaser
@@ -57,46 +57,44 @@ Preloaded into the `deck-builder` subagent. The QC checklist below is the spine 
     YES → financial-analysis:deck-refresh
 
 14. Atypical / no fit
-    → anthropic-skills:pptx, build from brief's slide list
+    → document-skills:pptx, build from brief's slide list
 ```
 
-**Always end with**: `financial-analysis:ib-check-deck` (or `financial-analysis:check-deck` for non-IB-formal decks).
+**Always end with**: `financial-analysis:ib-check-deck`.
 
 ## Anthropic-plugin presentation skills — quick reference
 
-- `investment-banking:strip-profile` — 1-4 slide single-company or single-transaction profile. Workhorse.
+- `investment-banking:strip-profile` — 1-4 slide single-company or single-transaction profile. Workhorse; also covers single-page profiles with `slide_count=1`.
 - `investment-banking:pitch-deck` — populate a user-provided template.
-- `investment-banking:one-pager` — single-page branded profile.
-- `investment-banking:cim` — sell-side confidential information memorandum.
+- `investment-banking:cim-builder` — sell-side confidential information memorandum.
 - `investment-banking:teaser` — anonymous one-page.
 - `investment-banking:buyer-list` — buyer universe (tabular).
 - `investment-banking:process-letter` — sell-side bidder instructions.
 - `investment-banking:datapack-builder` — normalize deal data before slide assembly.
 - `private-equity:ic-memo` — IC memo, docx or pptx.
 - `private-equity:dd-checklist` — diligence checklist (precursor to a watchouts slide).
-- `private-equity:value-creation-plan` / `private-equity:value-creation` — synergy and 100-day-plan content.
-- `private-equity:screen-deal` / `private-equity:deal-screening` — quick screen on an inbound deal.
-- `equity-research:initiating-coverage` / `equity-research:initiate` — full initiation.
-- `equity-research:earnings-analysis` / `equity-research:earnings` — earnings update.
+- `private-equity:value-creation-plan` — synergy and 100-day-plan content.
+- `private-equity:deal-screening` — quick screen on an inbound deal.
+- `equity-research:initiating-coverage` — full initiation.
+- `equity-research:earnings-analysis` — earnings update.
 - `equity-research:earnings-preview` — pre-earnings.
 - `equity-research:morning-note` — short note.
-- `equity-research:sector-overview` / `equity-research:sector` — sector primer.
-- `equity-research:thesis-tracker` / `equity-research:thesis` — investment thesis.
+- `equity-research:sector-overview` — sector primer.
+- `equity-research:thesis-tracker` — investment thesis.
 - `financial-analysis:competitive-analysis` — competitive landscape deck.
 - `financial-analysis:deck-refresh` — update existing deck with new numbers.
-- `financial-analysis:ib-check-deck` — mandatory QC for IB-formal decks.
-- `financial-analysis:check-deck` — lighter QC for internal / non-IB decks.
-- `anthropic-skills:pptx` — fallback / custom layouts.
-- `anthropic-skills:docx` — memo deliverables.
-- `anthropic-skills:pdf` — extract specific source-doc facts.
-- `design:ux-copy` / `design:ux-writing` — microcopy polish (optional).
+- `financial-analysis:ib-check-deck` — mandatory deck QC.
+- `financial-analysis:pptx-author` — secondary fallback if document-skills not installed.
+- `document-skills:pptx` — fallback / custom layouts.
+- `document-skills:docx` — memo deliverables.
+- `document-skills:pdf` — extract specific source-doc facts.
 
 ## Deck patterns by deliverable type
 
 ### Two-slide transaction overview (Republic Services pattern)
 
 - **Slide 1**: Target overview. Sections: company description, business segments, geographic footprint, customer/end-market mix, key financial metrics. Use `investment-banking:strip-profile` with `slide_count=1`.
-- **Slide 2**: Transaction details. Sections: announcement date, deal value, financing, multiple paid, strategic rationale, synergy estimates (only if the source quantifies them), expected close, equity-research take. Build with `anthropic-skills:pptx` directly or first run `investment-banking:datapack-builder` to extract a clean deal-data table.
+- **Slide 2**: Transaction details. Sections: announcement date, deal value, financing, multiple paid, strategic rationale, synergy estimates (only if the source quantifies them), expected close, equity-research take. Build with `document-skills:pptx` directly or first run `investment-banking:datapack-builder` to extract a clean deal-data table.
 
 ### Two-page opportunity overview (Vortex Doors pattern)
 
@@ -185,7 +183,7 @@ Walk this before returning. Both ib-check-deck and manual checks are required.
 
 ### Programmatic QC
 
-- [ ] **`financial-analysis:ib-check-deck`** (or `check-deck`) runs. Resolve every finding. Findings that trace to a brief gap → drop the unsupported claim; do not invent support.
+- [ ] **`financial-analysis:ib-check-deck`** runs. Resolve every finding. Findings that trace to a brief gap → drop the unsupported claim; do not invent support.
 
 ### Final verification
 

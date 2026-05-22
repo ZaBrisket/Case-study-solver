@@ -1,0 +1,6 @@
+# Fixture materials are owned by their authors and not redistributed.
+# Track structure with .gitkeep, ignore everything else.
+*
+!.gitignore
+!*/
+!*/.gitkeep
