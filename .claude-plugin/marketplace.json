@@ -1,0 +1,16 @@
+{
+  "name": "case-study-solver-marketplace",
+  "owner": {
+    "name": "Mac Zabriskie"
+  },
+  "description": "Marketplace hosting the Case Study Solver plugin — a generalist orchestrator that solves corporate-development, investment-banking, private-equity, and equity-research case studies by dispatching scoped worker subagents that delegate to Anthropic's financial-services plugins.",
+  "plugins": [
+    {
+      "name": "case-study-solver",
+      "source": "./plugins/case-study-solver",
+      "description": "Solve corp-dev, IB, PE, and equity-research case studies by orchestrating Anthropic financial-services plugins.",
+      "category": "productivity",
+      "tags": ["case-study", "corporate-development", "private-equity", "investment-banking", "equity-research", "modeling", "orchestrator"]
+    }
+  ]
+}
